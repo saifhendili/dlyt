@@ -3,6 +3,7 @@ import yt_dlp
 import os
 import tempfile
 import shutil
+import json
 
 app = Flask(__name__)
 
@@ -12,15 +13,31 @@ DOWNLOAD_DIR = tempfile.mkdtemp(prefix='ytdl_')
 def index():
     return render_template('index.html')
 
+@app.before_request
+def ensure_json():
+    if request.method in ['POST', 'PUT', 'PATCH'] and request.path in ['/download', '/info']:
+        content_type = request.headers.get('Content-Type', '')
+        if 'application/json' not in content_type:
+            return jsonify({'error': 'Content-Type must be application/json'}), 400
+        try:
+            request.get_json(force=True)
+        except Exception:
+            return jsonify({'error': 'Invalid JSON body'}), 400
+
+@app.errorhandler(400)
+def handle_400(e):
+    return jsonify({'error': 'Bad request'}), 400
+
+@app.errorhandler(500)
+def handle_500(e):
+    return jsonify({'error': 'Internal server error'}), 500
+
 @app.errorhandler(Exception)
 def handle_error(e):
     return jsonify({'error': str(e)}), 500
 
 @app.route('/download', methods=['POST'])
 def download():
-    if not request.is_json:
-        return jsonify({'error': 'Content-Type must be application/json'}), 400
-    
     data = request.get_json()
     url = data.get('url', '').strip()
     
@@ -63,9 +80,6 @@ def download():
 
 @app.route('/info', methods=['POST'])
 def get_info():
-    if not request.is_json:
-        return jsonify({'error': 'Content-Type must be application/json'}), 400
-    
     data = request.get_json()
     url = data.get('url', '').strip()
     
