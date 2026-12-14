@@ -12,8 +12,15 @@ DOWNLOAD_DIR = tempfile.mkdtemp(prefix='ytdl_')
 def index():
     return render_template('index.html')
 
+@app.errorhandler(Exception)
+def handle_error(e):
+    return jsonify({'error': str(e)}), 500
+
 @app.route('/download', methods=['POST'])
 def download():
+    if not request.is_json:
+        return jsonify({'error': 'Content-Type must be application/json'}), 400
+    
     data = request.get_json()
     url = data.get('url', '').strip()
     
@@ -49,11 +56,16 @@ def download():
         else:
             return jsonify({'error': 'Download failed'}), 500
             
+    except yt_dlp.utils.DownloadError as e:
+        return jsonify({'error': f'Download failed: {str(e)}'}), 500
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
 @app.route('/info', methods=['POST'])
 def get_info():
+    if not request.is_json:
+        return jsonify({'error': 'Content-Type must be application/json'}), 400
+    
     data = request.get_json()
     url = data.get('url', '').strip()
     
@@ -100,6 +112,8 @@ def get_info():
             'formats': formats[:10],
         })
         
+    except yt_dlp.utils.DownloadError as e:
+        return jsonify({'error': f'Failed to get info: {str(e)}'}), 500
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
