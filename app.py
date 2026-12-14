@@ -105,6 +105,13 @@ def get_info():
                     'format_note': f.get('format_note'),
                 })
         
+        if not formats:
+            return jsonify({
+                'error': 'No downloadable formats found. This video may be age-restricted, region-locked, a YouTube Short, or removed.',
+                'title': info.get('title'),
+                'thumbnail': info.get('thumbnail'),
+            }), 400
+        
         return jsonify({
             'title': info.get('title'),
             'thumbnail': info.get('thumbnail'),
