@@ -28,13 +28,16 @@ def download():
             'no_warnings': True,
             'extractor_args': {
                 'youtube': {
-                    'player_client': ['android', 'web'],
-                    'player_skip': ['configs'],
+                    'player_client': ['android', 'web', 'tv_embedded', 'ios'],
+                    'player_skip': ['configs', 'webpage'],
+                    'skip': ['hls', 'dash'],
                 }
             },
             'http_headers': {
-                'User-Agent': 'com.google.android.youtube/17.36.4 (Linux; U; Android 11) gzip',
+                'User-Agent': 'com.google.android.youtube/19.09.37 (Linux; U; Android 13) gzip',
             },
+            'retries': 3,
+            'fragment_retries': 3,
         }
         
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -64,13 +67,16 @@ def get_info():
             'skip_download': True,
             'extractor_args': {
                 'youtube': {
-                    'player_client': ['android', 'web'],
-                    'player_skip': ['configs'],
+                    'player_client': ['android', 'web', 'tv_embedded', 'ios'],
+                    'player_skip': ['configs', 'webpage'],
+                    'skip': ['hls', 'dash'],
                 }
             },
             'http_headers': {
-                'User-Agent': 'com.google.android.youtube/17.36.4 (Linux; U; Android 11) gzip',
+                'User-Agent': 'com.google.android.youtube/19.09.37 (Linux; U; Android 13) gzip',
             },
+            'retries': 3,
+            'fragment_retries': 3,
         }
         
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
